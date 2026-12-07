@@ -376,7 +376,7 @@ Whichever you use: a wait loop must be able to end. Bound it with a maximum
 number of iterations, so a wrong assumption about the command surfaces as a loop
 that gave up rather than one nobody notices.
 
-**`gh pr edit --base` fails on this repo, and it is easy to miss.** It goes
+**`gh pr edit` fails on this repo — `--base` included — and it is easy to miss.** It goes
 through a GraphQL query that touches classic Projects, which GitHub has
 deprecated, and it errors out without changing the base. That merged a stack
 wrong: #213–#216 were meant to land on `main` one by one, and after #213 each
@@ -387,6 +387,15 @@ instead, and **read the base back before merging**:
 ```sh
 gh api -X PATCH repos/robcowell/orbitmail/pulls/<n> -f base=main --jq .base.ref
 gh pr view <n> --json baseRefName --jq .baseRefName   # must say main
+```
+
+It is not only `--base`: **every `gh pr edit` fails the same way** — `--body`
+did on #243, with the same classic-Projects GraphQL error and nothing changed.
+Edit the title, body or anything else through the same REST endpoint, and read
+the field back:
+
+```sh
+gh api -X PATCH repos/robcowell/orbitmail/pulls/<n> -F body=@body.md --jq .body
 ```
 
 The same goes for any step a script takes on trust: a merge loop should check

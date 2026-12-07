@@ -88,6 +88,7 @@ export function TasksDialog({ onClose }: TasksDialogProps) {
                 type="button"
                 className="reader-ai-regenerate"
                 disabled={sweeping}
+                title={`Send every ${scopeLabel} in this folder to the model again, replacing saved results. Costs tokens — use after changing the model or effort in Settings.`}
                 onClick={() => setConfirmingReanalyze(true)}
               >
                 Re-analyze all
@@ -97,6 +98,11 @@ export function TasksDialog({ onClose }: TasksDialogProps) {
               type="button"
               className="reader-ai-regenerate"
               disabled={sweeping}
+              title={
+                hasSwept
+                  ? `Analyze only ${scopeLabel}s not looked at before, such as new mail. Earlier results are reused, so this costs little.`
+                  : `Scan each ${scopeLabel} in this folder for things you still need to act on.`
+              }
               onClick={() => void runSweep(scope)}
             >
               {hasSwept ? 'Re-sweep' : 'Sweep'}

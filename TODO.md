@@ -143,6 +143,13 @@ does. Preserving that needs prefix or trigram tokenisation.
 
 ## Shipped
 
+- **The Tasks dialog's Re-sweep and Re-analyze all buttons now explain
+  themselves on hover.** The difference was not obvious from the labels: a
+  re-sweep only analyzes messages with no cached result and reuses the rest,
+  so it is cheap; Re-analyze all sends every message in scope again and
+  overwrites the cache, which costs tokens. Native `title` tooltips, matching
+  the toolbar; the wording follows the Unread / All messages scope.
+
 - **Opening an account in Settings no longer stalls the app.** Its "On this
   computer" figure summed `LENGTH()` over every stored body, which reads all of
   them — ~300ms on a 4,500-message account, on the main process, and logged as

@@ -222,7 +222,9 @@ The gear, or `Ctrl` + `,`. What you can change today:
   either way.
 - **Default mail app** — open `mailto:` links in Orbit Mail. This registers with
   your desktop, so it needs an installed copy rather than a development build,
-  and the switch reflects what actually took effect.
+  and the switch reflects what actually took effect. A link can say which of
+  your accounts to write from by adding `from=you@example.com`; otherwise it
+  opens on your first account.
 - **Privacy** — the senders you have blocked or muted, with a button to undo
   either, and whether remote images load everywhere or only for senders you have
   allowed.

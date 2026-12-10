@@ -143,6 +143,17 @@ does. Preserving that needs prefix or trigram tokenisation.
 
 ## Shipped
 
+- **A `mailto:` link can choose the account it opens on, with `from=`.** Every
+  link used to open the composer on the first account, so drafting a reply from
+  any other one meant remembering to change From by hand before the autosave
+  filed it in the wrong account's Drafts. `from` is matched against the
+  addresses of configured accounts only — an unknown address falls back to the
+  first account rather than becoming a From nobody set up — and accepts the
+  `Name <addr>` form. Considered and not done: matching on account id as well,
+  which no link would know, and applying the signature on this path, which
+  `openComposeFromMailto` has never done and is a separate change. The logic
+  is in `electron/services/mailto-account.ts` so `test:pure` and the mutation
+  check reach it; two `??`→`||` survivors are equivalent and recorded.
 - **The Tasks dialog's Re-sweep and Re-analyze all buttons now explain
   themselves on hover.** The difference was not obvious from the labels: a
   re-sweep only analyzes messages with no cached result and reuses the rest,

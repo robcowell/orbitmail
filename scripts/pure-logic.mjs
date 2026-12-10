@@ -44,6 +44,7 @@ const MODULES = {
   'attachment-safety': 'electron/services/attachment-safety.ts',
   'connection-failure': 'electron/services/connection-failure.ts',
   'graph-send': 'electron/services/graph-send.ts',
+  'mailto-account': 'electron/services/mailto-account.ts',
   'network-reachability': 'electron/services/network-reachability.ts',
   'sync-policy': 'electron/services/sync-policy.ts',
   'thread-util': 'electron/services/thread-util.ts',
@@ -1107,6 +1108,38 @@ async function main() {
     ok('and does not send the user to an admin first', !/admin/i.test(fallback), fallback)
     ok('while an account that could not use Graph anyway still points at the admin',
       /admin/.test(describeSendFailure(smtpOffErr())))
+  }
+
+  // -------------------------------------------------------------------------
+  section('mailto: from picks the account the composer opens on')
+  // -------------------------------------------------------------------------
+  {
+    const { mailtoAccountId } = load('mailto-account')
+    const accounts = [
+      { id: 'acc-personal', email: 'me@example.org' },
+      { id: 'acc-project', email: 'Hello@Project.example' }
+    ]
+    const link = (q) => `mailto:someone@example.net?subject=Hi${q}`
+
+    ok('no from opens on the first account, as before',
+      mailtoAccountId(link(''), accounts) === 'acc-personal')
+    ok('from naming another account opens on that one',
+      mailtoAccountId(link('&from=hello%40project.example'), accounts) === 'acc-project')
+    ok('the match ignores case on both sides',
+      mailtoAccountId(link('&from=HELLO%40project.EXAMPLE'), accounts) === 'acc-project')
+    ok('a display-name form is reduced to its address',
+      mailtoAccountId(link('&from=' + encodeURIComponent('Project <hello@project.example>')), accounts) ===
+        'acc-project')
+    ok('an address that is no account here falls back rather than inventing a From',
+      mailtoAccountId(link('&from=stranger%40elsewhere.example'), accounts) === 'acc-personal')
+    ok('an empty from falls back', mailtoAccountId(link('&from='), accounts) === 'acc-personal')
+    ok('a part-address does not match', mailtoAccountId(link('&from=project.example'), accounts) ===
+      'acc-personal')
+    ok('an unparseable link still opens on the first account',
+      mailtoAccountId('mailto:%%%', accounts) === 'acc-personal' &&
+        mailtoAccountId('not a url', accounts) === 'acc-personal')
+    ok('with no accounts there is nothing to open on',
+      mailtoAccountId(link('&from=me%40example.org'), []) === undefined)
   }
 
   console.log(

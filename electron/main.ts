@@ -178,6 +178,7 @@ import {
   clearAccountLastSyncAt
 } from './services/preferences-service'
 import { resolveComposeSize, MIN_COMPOSE_SIZE } from './services/window-geometry'
+import { mailtoAccountId } from './services/mailto-account'
 import {
   analyzeMessage,
   analyzeThread,
@@ -448,7 +449,7 @@ async function prepareComposePayload(
 function openComposeFromMailto(url: string): void {
   const accounts = listAccounts()
   const mailtoPayload = parseMailtoUrl(url)
-  const accountId = accounts[0]?.id
+  const accountId = mailtoAccountId(url, accounts)
 
   if (!accountId) {
     mainWindow?.webContents.send('app:needsAccount')

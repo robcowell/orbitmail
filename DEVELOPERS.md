@@ -2184,6 +2184,7 @@ orbit-mail/
 | `electron/services/message-headers.ts` | A message's full header block, fetched on demand for the View headers dialog |
 | `electron/zoom.ts` | Page zoom: which keypress means what, bounds, and clamping a stored level |
 | `electron/services/window-geometry.ts` | A remembered compose-window size, resolved against the screen it will open on. Pure, so `test:pure` and the mutation check reach it |
+| `electron/services/mailto-account.ts` | Which account a `mailto:` link opens the composer on, from its `from` field. Pure, so `test:pure` and the mutation check reach it |
 | `electron/preload.ts` | Typed `window.orbitMail` IPC bridge |
 | `src/components/ErrorBoundary.tsx` | Catches a render error so it does not blank the window, and reports it |
 | `shared/types.ts` | Shared types and `OrbitMailAPI` contract |
@@ -2975,6 +2976,11 @@ global `fetch`, so this suite runs it against a fake Graph on localhost (see
 is fine — it does not survive the bundle. The moment one needs the database or
 Electron it belongs in `test:db` or `test:imap`, where those exist.
 
+`mailto-account.ts` was also written here from the start. Which account a
+`mailto:` link opens on is a string match over the configured accounts; that the
+composer is then opened with that account is the one line of wiring in
+`openComposeFromMailto`.
+
 ### Connection failures (`connection-failure.ts`)
 
 **None of the mail libraries put the diagnosis in `err.message`.** ImapFlow
@@ -3447,6 +3453,17 @@ sudo dpkg -i release/Orbit\ Mail-*.deb
 ```
 
 Packaged builds install a `.desktop` launcher with `StartupWMClass=orbit-mail` for correct taskbar/window grouping on Cinnamon and other desktops. `mailto:` handling is opt-in so the app does not hijack links from browsers or admin consoles.
+
+A `mailto:` link may carry a `from` field (`mailto:a@b.example?from=me@c.example`,
+or `Name <me@c.example>`) naming the account to compose from. It is matched,
+case-insensitively, against the addresses of accounts already configured, and
+only selects among them: an address that matches none is ignored and the
+composer opens on the first account, as every link did before. `from` is not one
+of RFC 6068's named fields, but the RFC permits any header as an hfield. A web
+page can therefore choose which of your accounts a composer opens on, and
+nothing more — the From is on screen and nothing sends without you. The
+handoff also works from a shell, `orbit-mail 'mailto:…?from=…'`, which reaches
+a running instance through `second-instance`.
 
 **Packages never contain OAuth credentials** (CLAUDE.md rule 5, enforced by `npm run test:imap`). A build made with a `.env` present is byte-identical in this respect to one made without: credentials are resolved at runtime from the environment, `~/.config/orbit-mail/.env`, or the Add Account dialog. There is nothing to rebuild after changing them.
 
